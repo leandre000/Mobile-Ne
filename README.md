@@ -70,92 +70,13 @@ A cross-platform dictionary application built with **Expo SDK 56**, **React Nati
 
 ## 🏗️ System Architecture
 
-```
-┌─────────────────────────────────────────────────────┐
-│                Expo Client Application               │
-│                                                     │
-│  ┌──────────────────────────────────────────────┐  │
-│  │    Root Layout (_layout.tsx / _layout.web)   │  │
-│  │  ┌─────────────┐   ┌──────────────────────┐  │  │
-│  │  │ DrawerLayout│   │   Stack / Slot       │  │  │
-│  │  │ (Native)    │   │   (Web Shell)        │  │  │
-│  │  └─────────────┘   └──────────────────────┘  │  │
-│  └──────────────────────────────────────────────┘  │
-│                                                     │
-│  ┌──────────────────────────────────────────────┐  │
-│  │           HomeScreen (index.tsx)             │  │
-│  │  ┌──────────────┐  ┌─────────────────────┐  │  │
-│  │  │  SearchBar   │  │    WordHeader        │  │  │
-│  │  │  + Validation│  │  + AudioButton       │  │  │
-│  │  └──────────────┘  └─────────────────────┘  │  │
-│  │  ┌──────────────────────────────────────┐   │  │
-│  │  │     DefinitionCard (×N)              │   │  │
-│  │  │  PartOfSpeechBadge | definitions[]   │   │  │
-│  │  └──────────────────────────────────────┘   │  │
-│  └──────────────────────────────────────────────┘  │
-│                                                     │
-│  ┌──────────────────────────────────────────────┐  │
-│  │        Context & State Layer                 │  │
-│  │   DictionaryProvider → useDictionaryContext  │  │
-│  │   useDictionary hook → fetchWordDefinition   │  │
-│  └──────────────────────────────────────────────┘  │
-└──────────────────┬──────────────────────────────────┘
-                   │ HTTP GET (axios)
-                   ▼
-     ┌─────────────────────────────┐
-     │  Free Dictionary API        │
-     │  api.dictionaryapi.dev/v2   │
-     └─────────────────────────────┘
-```
+![Architecture Diagram](docs/architecture_diagram.png)
 
 ---
 
 ## 🔄 Data Flow Diagram
 
-```
-User Input
-    │
-    ▼
-┌─────────────┐
-│  SearchBar  │──── Validation fails ──► Shake + Error Banner
-│  Component  │
-└──────┬──────┘
-       │ valid query
-       ▼
-┌──────────────┐     ┌──────────────────┐
-│ useDictionary│────►│  Axios GET /word  │
-│ Hook         │     │  (10s timeout)    │
-└──────┬───────┘     └──────┬───────────┘
-       │                    │
-  loading=true         ┌────┴─────────────┐
-       │           200 OK │  404 Not Found │  Network Error
-       │                  ▼                ▼         ▼
-       │         ┌───────────┐   ┌──────────────┐  ┌──────────┐
-       │         │ Parse JSON│   │ notFound=true│  │error msg │
-       │         │ Set data  │   │ ErrorState   │  │ ErrorState│
-       │         └─────┬─────┘   └──────────────┘  └──────────┘
-       │               │
-       │    ┌──────────▼───────────┐
-       │    │ DictionaryContext    │
-       │    │ recordSearch(word)  │
-       │    │ AsyncStorage.setItem│
-       │    └──────────┬───────────┘
-       │               │
-       └───────────────▼
-              loading=false
-              Render Results
-                   │
-           User taps AudioButton
-                   │
-          ┌────────▼─────────┐
-          │  Platform.OS     │
-          │  web → HTML5     │
-          │  Audio.play()    │
-          │  native →        │
-          │  expo-audio      │
-          │  player.play()   │
-          └──────────────────┘
-```
+![Data Flow Diagram](docs/data_flow_diagram.png)
 
 ---
 
